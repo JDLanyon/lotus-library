@@ -11,10 +11,17 @@ export interface LotusIconProps {
    */
   src?: string;
   /**
-   * Dark-ink twin of `src`, shown on light themes. When set, both images render
-   * and CSS shows one per theme (`[data-theme='dark']`, `.lotus-dark`, `.dark`).
+   * Alternate-ink twin of `src` (typically the dark-ink artwork). When set,
+   * both images render and the HOST picks which one is visible — see
+   * `inkClassName` and the `--lotus-footer-logo-ink` hook.
    */
   darkSrc?: string;
+  /**
+   * Class applied to the wrapper to select which of the two artworks shows.
+   * The library does not infer this from light/dark classes: a host may be
+   * red, navy or anything else and still choose either ink.
+   */
+  inkClassName?: string;
   /** Accessible label. Default "Lotus". */
   alt?: string;
   /** Extra class(es) appended to `.lotus-icon`. */
@@ -29,12 +36,13 @@ export interface LotusIconProps {
  * The lotus mark. Renders an <img> through the adapter (so a Next host gets
  * `next/image`) rather than inlining SVG paths — the artwork lives in a real
  * asset the consumer ships. Styling lives in `.lotus-icon` (core
- * components.css). With `darkSrc`, two images render and CSS shows one per
- * theme.
+ * components.css). With `darkSrc`, two images render and `inkClassName`
+ * selects which is visible.
  */
 export function LotusIcon({
   src = '/lotus.png',
   darkSrc,
+  inkClassName = '',
   alt = 'Lotus',
   className = '',
   width = 64,
@@ -45,7 +53,7 @@ export function LotusIcon({
   const ImageComponent = Image as React.ComponentType<ImageProps>;
 
   return (
-    <span className={`lotus-icon ${className}`.trim()} style={style}>
+    <span className={`lotus-icon ${inkClassName} ${className}`.trim()} style={style}>
       {darkSrc ? (
         // Label only one of the two so the mark is not announced twice.
         <ImageComponent

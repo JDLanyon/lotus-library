@@ -395,46 +395,95 @@ logo via `logoSrc`, pass `logoInvert={false}` (React) /
 
 ## Theming
 
-Colours are monochromatic by default and driven entirely by CSS custom
-properties. Override them anywhere in your cascade, or set them on `:root`:
+**The palette belongs to the host.** lotus owns structure, motion and
+typographic *hooks* — never colour. Every `--lotus-*` colour token derives from
+the host's own tokens, so a component dropped into any site adopts that site's
+scheme without the host restating a colour for lotus.
+
+Host contract, all optional, using conventional token names:
 
 ```css
 :root {
-  --lotus-primary: #111;
-  --lotus-secondary: #333;
-  --lotus-background: #eee;
-  --lotus-border-color: #ddd;
-  --lotus-radius: 0px;
-  /* Font is opt-in — omit to inherit the host font (see "Fonts" below). */
-  /* --lotus-font-sans: var(--font-your-font); */
+  --primary: #CC0000;      /* text + fills           */
+  --secondary: #333333;    /* muted text, borders    */
+  --background: #111111;   /* surfaces (modal, card) */
 }
 ```
 
-Dark mode activates via `.lotus-dark`, `.dark` or `[data-theme="dark"]`.
+A host with its own naming scheme points the lotus tokens directly:
+
+```css
+:root {
+  --lotus-primary: var(--brand-red);
+  --lotus-background: var(--brand-navy);   /* navy modal, not black */
+}
+```
+
+| Token | Derives from | Fallback |
+| --- | --- | --- |
+| `--lotus-primary` | `--primary` | `currentColor` |
+| `--lotus-secondary` | `--secondary` | `--lotus-primary` |
+| `--lotus-background` | `--background` | `transparent` |
+| `--lotus-border-color` | `--lotus-secondary` | — |
+| `--lotus-surface` | `--lotus-background` | — |
+| `--lotus-radius` | (host sets directly) | `0px` |
+
+`--lotus-surface` is the raised-panel colour: the modal container and its
+backdrop scrim read it, so you can give modals their own tint without
+recolouring text or buttons.
+
+Decorrelating from the rest of your palette is just as easy:
+
+```css
+/* A single subtree with its own scheme (e.g. an inverted call-to-action). */
+.lotus-callout { --lotus-background: #CC0000; --lotus-primary: #fff; }
+```
+
+### Light and dark keep your colours
+
+Light/dark/switchers are supported, but lotus ships **no palette for either
+mode** — it merely reads whichever palette the host has active. Define your
+mode palettes on the standard scopes and both modes carry your brand colour;
+only the surfaces move, never your primary:
+
+```css
+:root { --primary: #CC0000; --background: #111111; }        /* dark  */
+:root[data-theme='light'] { --background: #f3f3f3; }        /* light */
+```
+
+A red club stays red in light and dark, and a lotus `Button` / `Modal` picks up
+that red in both — rather than the greys it used to substitute. This is why the
+library has no `[data-theme]` colour rules of its own.
+
+Where the library must know about contrast it asks you, rather than guessing
+from a theme class:
+
+```css
+:root {
+  /* Invert the bundled (near-black) nav mark on a dark canvas. */
+  --lotus-nav-logo-invert: invert(1);
+}
+```
+
+For the two-ink footer mark, pass `logoInkClassName="lotus-footer-logo-ink-light"`
+to `<Footer>` to show the light artwork on a dark canvas.
 
 ### Fonts
 
 The library **ships no font files and picks no font**. Components **inherit the
-host's font** by default (`font-family: var(--lotus-font-sans, inherit)`).
-
-- **Do nothing** → components use whatever font your site's `body` uses. This is
-  the recommended default.
-- **Opt in to a specific font** → set the token anywhere in your cascade:
+host's font** by default — a component dropped into a site should look like that
+site.
 
 ```css
 :root {
-  /* e.g. a next/font variable, or any stack */
-  --lotus-font-sans: var(--font-overpass-mono);
+  --lotus-font-sans: var(--font-overpass-mono);   /* any stack / next/font var */
 }
 ```
 
-To use the library's original **Poppins-first** look, opt into the bundled
-fallback stack explicitly:
+To use the library's original **Poppins-first** look, opt in explicitly:
 
 ```css
-:root {
-  --lotus-font-sans: var(--lotus-font-sans-default);
-}
+:root { --lotus-font-sans: var(--lotus-font-sans-default); }
 ```
 
 ### Buttons

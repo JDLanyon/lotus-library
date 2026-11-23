@@ -3,46 +3,68 @@
  *
  * Import once at the root of the consuming app:  import "lotus-library/style.css";
  *
- * Colours are monochromatic by default; colour is reserved for the glitch
- * effects. Consumers can override these custom properties to re-theme.
+ * THE PALETTE BELONGS TO THE HOST. The library owns structure, motion and
+ * typographic hooks — not colours. Every `--lotus-*` colour token falls back
+ * to the host's own token, so a component dropped into any site adopts that
+ * site's scheme (a red club, a blue product, a monochrome doc) without the
+ * host restating a single colour for lotus.
  *
- * Font: the library ships NO font files. Components default to a sans-serif
- * stack (`--lotus-font-sans-default`) so they read consistently wherever they
- * are dropped in. `--lotus-font-sans` is an override hook: point it at any font
- * stack/next-font var and every lotus component uses it.
+ * Host contract — all optional, conventional token names:
  *
- *   /* use the host's own font instead *\/
- *   :root { --lotus-font-sans: var(--font-overpass-mono); }
+ *   --primary      text + fills           (fallback: currentColor)
+ *   --secondary    muted text, borders    (fallback: --primary)
+ *   --background   surfaces: modal, card  (fallback: transparent)
  *
- * Set `--lotus-font-sans: inherit` to fall back to the host's body font.
+ *   :root {
+ *     --primary: #CC0000;
+ *     --secondary: #333333;
+ *     --background: #111111;
+ *   }
+ *
+ * A host with a different naming scheme points the lotus tokens directly:
+ *
+ *   :root {
+ *     --lotus-primary: var(--brand-red);
+ *     --lotus-background: var(--brand-navy);   /* navy modal, not black *\/
+ *   }
+ *
+ * LIGHT / DARK MODES use the host's OWN colours, never a generic grey pair.
+ * The library cannot know what a host's light and dark surfaces should be, so
+ * it does not invent them: the host defines its mode palettes on the standard
+ * scopes (`:root`, `.dark`, `[data-theme="dark"]`) and lotus simply reads
+ * them. Both modes therefore carry the brand colour — a red club stays red in
+ * light and dark, only the surfaces move.
+ *
+ * That is the whole contract: lotus reads `--primary` / `--secondary` /
+ * `--background` and never substitutes colours of its own — in any mode.
  */
 :root {
-  --lotus-primary: #111;
-  --lotus-secondary: #333;
-  --lotus-background: #eee;
-  --lotus-border-color: #ddd;
+  /* Read the host palette, via the conventional token names. */
+  --lotus-primary: var(--primary, currentColor);
+  --lotus-secondary: var(--secondary, var(--lotus-primary));
+  --lotus-background: var(--background, transparent);
+  --lotus-border-color: var(--lotus-secondary);
+
+  /* Optional per-component escape hatch: give a raised surface (the modal, a
+     card) its own colour without recolouring text or buttons. */
+  --lotus-surface: var(--lotus-background);
+
   --lotus-radius: 0px;
-  /* The default stack components use. Override with `--lotus-font-sans`. */
+
+  /* The library's original Poppins-first stack, kept for hosts that want it:
+     `--lotus-font-sans: var(--lotus-font-sans-default)`. Not used unless the
+     host opts in — components inherit the host font by default. */
   --lotus-font-sans-default: 'Poppins', 'Inter', 'Noto Sans', 'DejaVu Sans',
     'Liberation Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
-[data-theme="dark"],
-.lotus-dark,
-.dark {
-  --lotus-primary: #eee;
-  --lotus-secondary: #ccc;
-  --lotus-background: #111;
-  --lotus-border-color: #222;
-}
-
 /* Base font for lotus components.
  *
- * Components default to a SANS-SERIF stack rather than inheriting the host
- * font, so the library reads consistently wherever it is dropped in.
- * `--lotus-font-sans` still overrides it (e.g.
- * `:root { --lotus-font-sans: var(--font-merriweather) }`), and a host that
- * wants the old behaviour can set `--lotus-font-sans: inherit`.
+ * Components INHERIT the host's font by default — a component dropped into a
+ * site should look like that site. `--lotus-font-sans` overrides it (e.g.
+ * `:root { --lotus-font-sans: var(--font-merriweather) }`); set it to
+ * `var(--lotus-font-sans-default)` to opt back into the library's original
+ * Poppins-first stack.
  * Headings (h1-h6) are left alone: this selector deliberately lists component
  * classes only, and `.lotus-project-content` typography opts headings back in
  * below where the library owns the surrounding markup. */
@@ -66,7 +88,7 @@
     .lotus-embed,
     .lotus-project-content
   ) {
-  font-family: var(--lotus-font-sans, var(--lotus-font-sans-default));
+  font-family: var(--lotus-font-sans, inherit);
 }
 
 /* Utilities shared by every component. */

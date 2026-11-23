@@ -45,8 +45,14 @@ export interface FooterProps {
   logoLabel?: string;
   /** Lotus image source. Defaults to the packaged `lotus.png`. */
   logoSrc?: string;
-  /** Dark-ink lotus for light themes. Defaults to `lotus-dark.png`. */
+  /** Alternate-ink lotus artwork. Defaults to `lotus-dark.png`. */
   logoDarkSrc?: string | null;
+  /**
+   * Wrapper class selecting which artwork the CSS shows. Default keeps the
+   * dark ink (for a light canvas); pass `lotus-footer-logo-ink-light` for a
+   * dark canvas. Nothing is inferred from light/dark theme classes.
+   */
+  logoInkClassName?: string;
   /** Hide the centre lotus entirely. */
   hideLogo?: boolean;
 }
@@ -84,6 +90,7 @@ export function Footer({
   logoLabel = 'jdlanyon.dev — portfolio',
   logoSrc = DEFAULT_LOGO_SRC,
   logoDarkSrc = DEFAULT_LOGO_DARK_SRC,
+  logoInkClassName = '',
   hideLogo = false,
 }: FooterProps) {
   const { Link } = useAdapter();
@@ -125,6 +132,7 @@ export function Footer({
           <LotusIcon
             src={logoSrc}
             darkSrc={logoDarkSrc ?? undefined}
+            inkClassName={logoInkClassName}
             alt=""
             /* Match the CSS box; the artwork is 150x83, so not square. */
             width={80}

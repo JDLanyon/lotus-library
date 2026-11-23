@@ -119,7 +119,9 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: color-mix(in srgb, var(--lotus-background) 88%, transparent);
+  /* Scrim follows the host surface (a navy page gets a navy scrim), never a
+     fixed black — so a [data-theme] or prefers-color-scheme rule is unneeded. */
+  background: color-mix(in srgb, var(--lotus-surface, var(--lotus-background)) 88%, transparent);
   backdrop-filter: blur(2px);
 }
 
@@ -130,7 +132,11 @@
   max-height: 92vh;
   display: flex;
   flex-direction: column;
-  background: var(--lotus-background);
+
+  /* The modal is a raised SURFACE. It defaults to --lotus-background (so it
+     adopts the host's page colour), but a host can give modals their own
+     colour without also recolouring every button: `--lotus-surface`. */
+  background: var(--lotus-surface, var(--lotus-background));
   color: var(--lotus-primary);
   border: 1px solid var(--lotus-border-color);
   border-radius: var(--lotus-radius);
@@ -174,7 +180,7 @@
 
 .lotus-modal-close:hover {
   background: var(--lotus-primary);
-  color: var(--lotus-background);
+  color: var(--lotus-surface, var(--lotus-background));
 }
 
 /* Scrollbox when content is too large. */
@@ -751,13 +757,20 @@
   height: 64px;
 }
 
-/* Legibility on dark themes: the bundled lotus.svg is near-black, so invert it
-   automatically. Consumers can opt out with `.lotus-nav-logo-img--no-invert`,
-   or supply their own light/dark asset via `logoSrc`. */
-[data-theme="dark"] .lotus-nav-logo-img:not(.lotus-nav-logo-img--no-invert),
-.lotus-dark .lotus-nav-logo-img:not(.lotus-nav-logo-img--no-invert),
-.dark .lotus-nav-logo-img:not(.lotus-nav-logo-img--no-invert) {
-  filter: invert(1);
+/* Legibility: the bundled lotus.svg is near-black, so it needs inverting on a
+   dark backdrop to stay visible.
+ *
+ * This is a CONTRAST correction, not a theme lookup — the host already knows
+ * how dark its canvas is, so it declares it. The library never guesses from
+ * light/dark classes (a host may be red, navy, or anything else and still
+ * want its own logo untouched).
+ *
+ *   :root { --lotus-nav-logo-invert: invert(1); }   /* dark canvas *\/
+ *
+ * Opt out per-instance with `.lotus-nav-logo-img--no-invert`, or supply your
+ * own asset via `logoSrc`. */
+.lotus-nav-logo-img:not(.lotus-nav-logo-img--no-invert) {
+  filter: var(--lotus-nav-logo-invert, none);
 }
 
 .lotus-nav-link {
@@ -988,7 +1001,14 @@
   object-fit: contain;
 }
 
-/* Default: dark ink on light canvases. */
+/* The footer glyph ships in two inks (dark and light artwork). Which one is
+   legible depends on the canvas, which only the HOST knows — so the host
+   declares it. This replaces the library's old dark-class / OS-preference
+   guessing, which assumed every dark-scoped family was "night mode".
+
+     :root { --lotus-footer-logo-ink: light; }   /* light artwork on dark *\/
+
+   Default is `dark` (dark ink), matching a light canvas. */
 .lotus-icon.lotus-footer-logo-img > img.lotus-footer-logo-dark {
   visibility: visible;
 }
@@ -997,36 +1017,13 @@
   visibility: hidden;
 }
 
-/* Dark canvases show the near-white artwork. `system` mode only rewrites the
-   tokens via `prefers-color-scheme`, so it has no `data-theme="dark"` to match —
-   hence the media query. */
-@media (prefers-color-scheme: dark) {
-  .lotus-sb-canvas[data-theme="system"]
-    .lotus-footer-logo-img
-    > img.lotus-footer-logo-dark {
-    visibility: hidden;
-  }
-
-  .lotus-sb-canvas[data-theme="system"]
-    .lotus-footer-logo-img
-    > img.lotus-footer-logo-light {
-    visibility: visible;
-  }
-}
-
-[data-theme="dark"]
-  .lotus-icon.lotus-footer-logo-img
-  > img.lotus-footer-logo-dark,
-.lotus-dark .lotus-icon.lotus-footer-logo-img > img.lotus-footer-logo-dark,
-.dark .lotus-icon.lotus-footer-logo-img > img.lotus-footer-logo-dark {
+.lotus-icon.lotus-footer-logo-img
+  > img.lotus-footer-logo-dark:where(.lotus-footer-logo-ink-light *) {
   visibility: hidden;
 }
 
-[data-theme="dark"]
-  .lotus-icon.lotus-footer-logo-img
-  > img.lotus-footer-logo-light,
-.lotus-dark .lotus-icon.lotus-footer-logo-img > img.lotus-footer-logo-light,
-.dark .lotus-icon.lotus-footer-logo-img > img.lotus-footer-logo-light {
+.lotus-icon.lotus-footer-logo-img
+  > img.lotus-footer-logo-light:where(.lotus-footer-logo-ink-light *) {
   visibility: visible;
 }
 
