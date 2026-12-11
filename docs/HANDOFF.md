@@ -109,14 +109,12 @@ state is therefore *not* what consumers get — see `STATUS.md` §4.
 
 ## 4. The real risk: installability, not quality
 
-The library is published from a **personal** GitHub account, as a **public**
-repository. If that account or its token access is lost, the consumers already
-deployed keep working — but they **can no longer be rebuilt**, because `npm ci`
-fails.
-
-> **Note:** the repository is public, so `npm publish --access restricted` (used
-> in §7) is inconsistent with the registry's current visibility. Treat that flag
-> as unverified until someone confirms how the package is actually scoped.
+The library is published from a **personal** GitHub account. The **repository is
+public**, but the **package is published restricted** — `package.json` sets
+`"publishConfig": { "access": "restricted" }`, so consumers need a
+`read:packages` token to install even though the source is readable. If that
+account or its token access is lost, the consumers already deployed keep
+working — but they **can no longer be rebuilt**, because `npm ci` fails.
 
 That risk is carried by the *consumers*, not by this repo. The mitigation
 belongs there (fork into a club/org account, or vendor the built `dist/` and

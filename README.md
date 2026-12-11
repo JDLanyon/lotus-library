@@ -42,7 +42,10 @@ bindings from a single package with matching props, class names and behaviour.
 ## Install
 
 This package is published to **GitHub Packages** (`npm.pkg.github.com`), which
-requires authentication to install. Add a committed `.npmrc` at your repo root:
+requires authentication to install. The **repository is public**, but the
+**package is published restricted** (`publishConfig.access` in `package.json`),
+so you still need a token to install it. Add a committed `.npmrc` at your repo
+root:
 
 ```
 @jdlanyon:registry=https://npm.pkg.github.com
@@ -566,7 +569,6 @@ git checkout main && git pull            # be on green main
 npm version patch                        # or minor / major -> commits + tags as you
 npm run build:lib                        # build the artefact you are about to publish
 npm publish --registry https://npm.pkg.github.com/ --access restricted
-# NOTE: the repository is public; this flag is unverified. See docs/HANDOFF.md §4.
 git push --follow-tags                   # push the version commit + tag
 ```
 

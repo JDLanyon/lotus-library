@@ -115,7 +115,6 @@ npm run build:lib                       # build BEFORE typecheck (see HANDOFF.md
 npm run typecheck && npm test           # React + Vue
 npm version patch                       # commits + tags under your identity
 npm publish --registry https://npm.pkg.github.com/ --access restricted
-# NOTE: the repository is public; this flag is unverified. See HANDOFF.md §4.
 git push --follow-tags
 ```
 
