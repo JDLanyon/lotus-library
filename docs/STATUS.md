@@ -80,7 +80,7 @@ installable**, which is a different problem from "is the library good" — see
 ```
 v0.2.1 (tagged, published)          ← what consumers install
    │
-   ├── 8 commits of unreleased work
+   ├── 9 commits of unreleased work
    │      incl. "derive the palette from the host instead of owning greys"
    ▼
 main (green, builds, unreleased)
@@ -115,6 +115,7 @@ npm run build:lib                       # build BEFORE typecheck (see HANDOFF.md
 npm run typecheck && npm test           # React + Vue
 npm version patch                       # commits + tags under your identity
 npm publish --registry https://npm.pkg.github.com/ --access restricted
+# NOTE: the repository is public; this flag is unverified. See HANDOFF.md §4.
 git push --follow-tags
 ```
 

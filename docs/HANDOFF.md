@@ -109,9 +109,14 @@ state is therefore *not* what consumers get — see `STATUS.md` §4.
 
 ## 4. The real risk: installability, not quality
 
-The library is published **restricted**, to a **personal** GitHub account. If
-that account or its token access is lost, the consumers already deployed keep
-working — but they **can no longer be rebuilt**, because `npm ci` fails.
+The library is published from a **personal** GitHub account, as a **public**
+repository. If that account or its token access is lost, the consumers already
+deployed keep working — but they **can no longer be rebuilt**, because `npm ci`
+fails.
+
+> **Note:** the repository is public, so `npm publish --access restricted` (used
+> in §7) is inconsistent with the registry's current visibility. Treat that flag
+> as unverified until someone confirms how the package is actually scoped.
 
 That risk is carried by the *consumers*, not by this repo. The mitigation
 belongs there (fork into a club/org account, or vendor the built `dist/` and
@@ -151,7 +156,7 @@ Verified against the code, not from memory:
 
 | Item | State | Where |
 |---|---|---|
-| Release `main` (host-derived palette) | ⏳ **unreleased** — 8 commits ahead of `v0.2.1` | `STATUS.md` §4 |
+| Release `main` (host-derived palette) | ⏳ **unreleased** — 9 commits ahead of `v0.2.1` | `STATUS.md` §4 |
 | README claims vs `0.2.1` behaviour | ⏳ README is true for `main`, false for the tag | `STATUS.md` §4 |
 | Vue/React parity | ✅ enforced by dual typecheck | `package.json` |
 | No-palette contract | ✅ enforced by test | `src/core/theme.test.ts` |
