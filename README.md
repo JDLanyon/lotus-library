@@ -4,6 +4,17 @@
 [![Storybook](https://img.shields.io/badge/Storybook-live-e8892a)](https://lotus-library.jdlanyon.dev/)
 ![React](https://img.shields.io/badge/React-%E2%9C%93-61dafb)
 ![Vue 3](https://img.shields.io/badge/Vue%203-%E2%9C%93-42b883)
+![frozen](https://img.shields.io/badge/status-frozen-lightgrey)
+
+> ### ⚠️ This repository is frozen
+> Critical fixes only, and each requires **7-day approval** before it can ship.
+> New components, new props and redesigns are out of scope. Almost everything a
+> host wants is achievable from the host itself — see
+> [**`docs/STATUS.md`**](docs/STATUS.md) before planning any work.
+>
+> **Note the version split:** `main` is ahead of the published `0.2.1`, and the
+> theming contract below describes `main`. A `^0.2.1` install still carries the
+> library's own grey palette. Details in [`docs/STATUS.md` §4](docs/STATUS.md#4-the-version-trap-read-before-vendoring-or-installing).
 
 > ### ▶ [Open the live component showcase →](https://lotus-library.jdlanyon.dev/)
 > Every component, prop and variant, rendered and interactive — no clone
@@ -99,6 +110,10 @@ resolution** (`resolveThumbnail`) and CSS tokens, so they look and behave alike:
 > then, treat `Panel` as the image-led preset and `Card` as the content preset.
 
 ## Conventions (contributors & LLMs)
+
+> **Frozen.** These rules apply to a critical fix, not to feature work. See
+> [`docs/STATUS.md`](docs/STATUS.md) — a change that needs a release also needs
+> 7-day approval.
 
 These rules are enforced in review; follow them for every change:
 
@@ -536,6 +551,11 @@ npx http-server storybook-static
 ```
 
 ## Releasing (manual)
+
+> **Currently unreleased:** `main` is 8 commits ahead of `v0.2.1`. Everything in
+> this README describing host-derived theming is true of `main` and **not** of
+> the published `0.2.1`. Releasing `main` is the outstanding task — see
+> [`docs/STATUS.md` §4](docs/STATUS.md#4-the-version-trap-read-before-vendoring-or-installing).
 
 Releases are **performed by a maintainer, not CI** — there is no automated
 release job, and no bot commits or tags are ever pushed. From an up-to-date,
